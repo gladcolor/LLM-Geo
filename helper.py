@@ -68,9 +68,10 @@ def extract_code(response, verbose=False):
 
     python_code = ""
     reply_content = extract_content_from_LLM_reply(response)
-    python_code_match = re.search(r"```(?:python)?(.*?)```", reply_content, re.DOTALL)
-    if python_code_match:
-        python_code = python_code_match.group(1).strip()
+    # take the longest block: the reply may quote a short snippet before the full program
+    blocks = re.findall(r"```(?:python)?(.*?)```", reply_content, re.DOTALL)
+    if blocks:
+        python_code = max(blocks, key=len).strip()
 
     if verbose:
         print(python_code)
@@ -107,6 +108,7 @@ def get_LLM_reply(prompt="Provide Python code to read a CSV file from this URL a
             ],
             temperature=temperature,
             stream=stream)
+            isSucceed = True
         except Exception as e:
             # logging.error(f"Error in get_LLM_reply(), will sleep {sleep_sec} seconds, then retry {count}/{retry_cnt}: \n", e)
             print(f"Error in get_LLM_reply(), will sleep {sleep_sec} seconds, then retry {count}/{retry_cnt}: \n", e)
@@ -169,7 +171,7 @@ def generate_function_def(node_name, G):
         if data_path != "":            
             para_default_str = para_default_str + f"{para_name}='{data_path}', "
         else:
-            para_str = para_str + f"{para_name}={para_name}, "
+            para_str = para_str + f"{para_name}, "  # no "x=x" default: x does not exist yet when the def runs (NameError)
         
     all_para_str = para_str + para_default_str
     

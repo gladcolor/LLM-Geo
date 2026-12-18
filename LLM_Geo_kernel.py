@@ -118,6 +118,7 @@ class Solution():
                           ],
                 temperature=temperature,
                 stream=stream)
+                isSucceed = True
             except Exception as e:
                 # logging.error(f"Error in get_LLM_reply(), will sleep {sleep_sec} seconds, then retry {count}/{retry_cnt}: \n", e)
                 print(f"Error in get_LLM_reply(), will sleep {sleep_sec} seconds, then retry {count}/{retry_cnt}: \n",
@@ -429,7 +430,7 @@ class Solution():
             try:
                 count += 1
                 compiled_code = compile(code, 'Complete program', 'exec')
-                exec(compiled_code, globals())  # #pass only globals() not locals()
+                exec(compiled_code, {**globals(), "__name__": "__main__"})  # run as __main__ so an "if __name__ == '__main__':" block also runs
                 #!!!!    all variables in code will become global variables! May cause huge issues!     !!!!
                 print("\n\n--------------- Done ---------------\n\n")
                 return code

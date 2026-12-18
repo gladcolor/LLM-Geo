@@ -198,6 +198,7 @@ def get_LLM_reply(prompt,
                                                       temperature=temperature,
                                                       response_format=eye_constants.Data_locations,
                                                        )
+            isSucceed = True
         except Exception as e:
             # logging.error(f"Error in get_LLM_reply(), will sleep {sleep_sec} seconds, then retry {count}/{retry_cnt}: \n", e)
             print(f"Error in get_LLM_reply(), will sleep {sleep_sec} seconds, then retry {count}/{retry_cnt}: \n",
